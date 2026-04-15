@@ -1,0 +1,39 @@
+{
+  "name": "fasthash-js",
+  "version": "1.0.0",
+  "description": "Progressive hashing for efficient file comparison optimized for sparse duplicate detection",
+  "main": "fasthash.js",
+  "scripts": {
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage"
+  },
+  "keywords": [
+    "hash",
+    "file-comparison",
+    "progressive-hashing",
+    "duplicate-detection",
+    "crc32",
+    "sha256"
+  ],
+  "author": "FastHash.js",
+  "license": "MIT",
+  "devDependencies": {
+    "jest": "^29.0.0"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testTimeout": 30000,
+    "collectCoverageFrom": [
+      "fasthash.js"
+    ],
+    "coverageReporters": [
+      "text",
+      "lcov",
+      "html"
+    ]
+  }
+}

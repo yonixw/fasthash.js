@@ -1,0 +1,42 @@
+fasthash.js is one file with native nodejs code
+
+The target is to create a hash for a file (or a string), to allow fast comparing
+
+The difference from just hash256 of the data, is here, we calculate the shortest, and keep it short until a file with the same hash will come - forcing to find for sure they are the same 
+
+meaning, this is better for a repo with sparse duplicate, unlike hash256 for dense duplicates. 
+
+The fast hash parts:
+
+    1) {first byte (magic?)} {middle byte} {last byte} {size (8byte? 64bit? google protobuf varint? )}
+
+    2) CRC32 of 2byte hash, with paging N/10 (10 bytes)
+
+    3) Using random seed of size file, 10 bytes 
+        (*) Each time, split left to read by the rand(0,10), read first byte after firs page, and redo 
+
+    4) Same as (2) but with 1024 bytes 
+
+    5) Same as (3) but with 1024 bytes 
+
+    6) same as (4), but hash 10% of the file
+
+    7) The end, just hash256 the entire file.
+
+That way, lets say I have 2 files: 1mb and 1gb, they will fail fast on hash part 1
+
+But if we will get a dupe of the 1mb file, it will take until part 7 to detect.
+
+Here are good examples:
+    1) Compressed files, are quite random and expected to fail by even step 2
+
+    2) Office files, Images and PDFs as they are like (1) -> compressed files 
+
+    3) Append logs -> will fail because of the middle,last byte changing 
+
+The function:
+    compare(data1: [data,hash?], data2: [data,hash?]) => {hash1?, hash2?}
+
+    Will get data of both data, with optional existing hash (that may be not finished, as previous filed failed quickly)
+
+    and we will return the hashes if changed (if calculated more)
